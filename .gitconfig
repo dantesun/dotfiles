@@ -33,13 +33,15 @@
 	process = git-lfs filter-process
 	required = true
 [credential]
-	helper = store
+	helper = oauth
 [safe]
 	directory = *
 [http]
 	postBuffer = 1048576000
 	sslVerify = false
+	proxy = http://127.0.0.1:7892
 [https]
 	postBuffer = 1048576000
+	proxy = http://127.0.0.1:7892
 [url "https://github.com/"]
 	insteadOf = ssh://git@github.com/

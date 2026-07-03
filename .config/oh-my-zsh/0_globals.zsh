@@ -118,3 +118,5 @@ fi
 
 # 3. 让nodejs使用Linux的证书链
 export NODE_OPTIONS="--use-openssl-ca"
+# 4. 让Firefox不使用WSL的Wayland
+export MOZ_ENABLE_WAYLAND=0
