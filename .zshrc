@@ -99,3 +99,9 @@ source $ZSH/oh-my-zsh.sh
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+
+# OpenClaw Completion
+source "/home/dsun/.openclaw/completions/openclaw.zsh"
+
+# opencode
+export PATH=/home/dsun/.opencode/bin:$PATH

@@ -29,7 +29,7 @@ function is_intellij_terminal() {
 
 
 export EDITOR=vim
-export DEFAULT_PROXY="127.0.0.1:3128"
+export DEFAULT_PROXY="127.0.0.1:7892"
 
 bindkey '\e.' insert-last-word
 bindkey '≥' insert-last-word
@@ -91,6 +91,30 @@ export NNN_PLUG='f:finder;o:fzopen;p:mocq;d:diffs;t:nmount;v:imgview'
 export NNN_FCOLORS=c1e2272e006033f7c6d6abc4
 export NNN_COLORS=1234
 export NNN_OPTS="cdEnrx"
-export PATH=$HOME/bin:$PATH
-export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
+### user's private bin
+export PATH=$HOME/.local/bin:$PATH
+### asdf
+export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+### Krew – kubectl plugin manager
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+export PATH="${HOME}/.openclaw/bin:$PATH"
+
+# WSL 自动启动 Tmux 脚本（防止在 Tmux 内部或 SSH 连接时重复触发）
+if [ -z "$TMUX" ] && [ -z "$SSH_CONNECTION" ] && command -v tmux >/dev/null 2>&1; then
+    tmux attach-session -t default 2>/dev/null || tmux new-session -s default
+fi
+
+# 1. 核心 X11 输入法配置
+export XMODIFIERS="@im=fcitx"
+export GTK_IM_MODULE="fcitx"
+export QT_IM_MODULE="fcitx"
+export IM_MODULE="fcitx"
+
+# 2. 检查 fcitx5 是否已经在运行，如果没有，则自动在后台启动并屏蔽 Wayland
+if ! pgrep -x "fcitx5" > /dev/null; then
+    fcitx5 --disable=wayland,waylandim -d > /dev/null 2>&1
+fi
+
+# 3. 让nodejs使用Linux的证书链
+export NODE_OPTIONS="--use-openssl-ca"

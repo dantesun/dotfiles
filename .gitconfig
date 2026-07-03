@@ -41,3 +41,5 @@
 	sslVerify = false
 [https]
 	postBuffer = 1048576000
+[url "https://github.com/"]
+	insteadOf = ssh://git@github.com/
