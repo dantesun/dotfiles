@@ -69,6 +69,8 @@ Plug 'neoclide/jsonc.vim'
 
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 
+Plug 'rishi-opensource/vim-claude-code'
+
 Plug 'prettier/vim-prettier', {
   \ 'do': 'npm install --frozen-lockfile --production',
   \ 'for': ['javascript', 'typescript', 'css', 'less', 'scss', 'json', 'graphql', 'markdown', 'vue', 'svelte', 'yaml', 'html'] }

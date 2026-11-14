@@ -1,4 +1,4 @@
-command_timeout = 1200
+command_timeout = 2400
 [character]
 error_symbol = "[λ](bold #ff5555)"
 success_symbol = "[λ](bold #f8f8f2)"

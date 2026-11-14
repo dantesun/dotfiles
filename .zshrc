@@ -70,7 +70,7 @@ ZSH_CUSTOM=$HOME/.config/oh-my-zsh
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git z asdf vi-mode starship proxy)
+plugins=(git z asdf vi-mode starship proxy tmux)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -105,3 +105,13 @@ source "/home/dsun/.openclaw/completions/openclaw.zsh"
 
 # opencode
 export PATH=/home/dsun/.opencode/bin:$PATH
+
+# 本地私密变量（不入库，参照 .config/zsh/secrets.zsh.example）
+[ -f ~/.config/zsh/secrets.zsh ] && source ~/.config/zsh/secrets.zsh
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/dsun/.local/bin:$PATH"
+
+# WezTerm shell 集成：OSC 7（新面板继承 cwd）+ OSC 133（提示符/命令区跳转）
+[ -f ~/.config/wezterm-shell-integration.sh ] && source ~/.config/wezterm-shell-integration.sh

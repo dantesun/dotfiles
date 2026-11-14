@@ -100,10 +100,10 @@ export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 export PATH="${HOME}/.openclaw/bin:$PATH"
 
-# WSL 自动启动 Tmux 脚本（防止在 Tmux 内部或 SSH 连接时重复触发）
-if [ -z "$TMUX" ] && [ -z "$SSH_CONNECTION" ] && command -v tmux >/dev/null 2>&1; then
-    tmux attach-session -t default 2>/dev/null || tmux new-session -s default
-fi
+#WSL 自动启动 Tmux 脚本（防止在 Tmux 内部或 SSH 连接时重复触发）
+#if [ -z "$TMUX" ] && [ -z "$SSH_CONNECTION" ] && command -v tmux >/dev/null 2>&1; then
+#    tmux attach-session -t default 2>/dev/null || tmux new-session -s default
+#fi
 
 # 1. 核心 X11 输入法配置
 export XMODIFIERS="@im=fcitx"
