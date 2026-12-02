@@ -13,6 +13,12 @@ node = "26.5.0"
 python = "3.12.8"
 zig = "0.17.0"
 
+[settings]
+# 镜像 clone（~/workspace/dotfiles）里有本配置的副本，mise 会把
+# <目录>/.config/mise/config.toml 当项目配置读取并要求信任，否则直接报错退出。
+# 预信任这个路径，比在每台机器上手动 mise trust 更耐久。
+trusted_config_paths = ["~/workspace/dotfiles"]
+
 [settings.python]
 # 本机网络取不到 python-build-standalone 的 GitHub attestation（代理返回空），
 # 关闭该校验；完整性仍由 HTTPS + 版本锁定保证。恢复网络后可删掉这一项。
