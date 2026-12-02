@@ -1,0 +1,12 @@
+# Host github.com
+#   ProxyCommand=nc -X 5 -x 127.0.0.1:1080 %h %p
+
+Host *
+  TCPKeepAlive=yes
+  ServerAliveInterval 20
+  ServerAliveCountMax 6
+  ForwardAgent yes
+  CheckHostIP no
+  Compression yes
+  ControlMaster auto
+  ControlPath /tmp/ssh_connection_%h_%p_%r.sock

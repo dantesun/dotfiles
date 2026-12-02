@@ -1,0 +1,44 @@
+[core]
+  pager = delta
+	autocrlf = input
+	excludesfile = ~/.gitignore
+	fileMode = false
+	quotepath = false
+[user]
+	name = Dante Sun
+	email = dante.sun@gmail.com
+[includeIf "gitdir:hcs-861-api"]
+	path = ~/.git-user
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[credential]
+	helper = store
+[safe]
+	directory = *
+[url "https://github.com/"]
+	insteadOf = ssh://git@github.com/
+[interactive]
+   diffFilter = delta --color-only
+[delta]
+   # 1. 开启 side-by-side（左右并排对比），如果你喜欢上下对照可以删掉这行
+   side-by-side = true
+   # 2. 开启导航功能：在 git log -p 或大型 diff 中，按 'n' 跳到下一个文件/区块，'N' 跳到上一个
+   navigate = true
+   # 3. 语法高亮主题（保持你原先选的 Dracula，或者换成 Monokai Extended、TwoDark 等）
+   syntax-theme = Dracula
+   # 4. 自动检测终端深色/浅色模式（免去手动指定 dark = true 或 light = true）
+   detect-dark-light = auto
+   # 5. 显示行号（现代 delta 默认集成，显式开启更稳定）
+   line-numbers = true
+   # 6. 解决长代码行被截断或高亮性能卡顿的问题（强烈建议加上）
+   max-line-length = 0
+[merge]
+   # 7. 配合 Delta 极致体验的现代冲突合并风格 (zdiff3 会展示更清晰的原始冲突上下文)
+   conflictStyle = zdiff3
+[http]
+	proxy = http://127.0.0.1:7892
+[https]
+	proxy = http://127.0.0.1:7892

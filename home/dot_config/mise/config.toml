@@ -1,0 +1,18 @@
+# mise 全局配置（2026-12-02 由 asdf 迁移）
+# neovim 钉死 0.12.5：asdf 的 `stable` 是 GitHub 滚动 tag，mise 无 stable 别名
+[tools]
+bun = "1.3.14"
+go = "1.26.3"
+java = "oracle-17.0.12"
+lazydocker = "0.25.2"
+lua = "5.5.1"
+maven = "3.9.9"
+neovim = "0.12.5"
+node = "26.5.0"
+python = "3.12.8"
+zig = "0.17.0"
+
+[settings.python]
+# 本机网络取不到 python-build-standalone 的 GitHub attestation（代理返回空），
+# 关闭该校验；完整性仍由 HTTPS + 版本锁定保证。恢复网络后可删掉这一项。
+github_attestations = false
