@@ -1,3 +1,18 @@
 # 保持源状态根目录在 git 中；特殊文件不会 apply
 # 本地工作身份，含姓名/工号/邮箱，不进入公开仓库
 .git-user
+# 本地 secrets；示例文件可以入库
+.config/zsh/secrets.zsh
+# 待后续 ticket 处理
+.tmux
+.tmux.conf
+.config/zellij
+# 独立仓库、Windows/WSL 侧、yadm 脚本
+.config/nvim
+powershell-profile
+.config/yadm
+# 用户决定不接管 vim/k9s，本地文件保留
+.vimrc
+.ideavimrc
+.vim
+.config/k9s
