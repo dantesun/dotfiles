@@ -70,9 +70,12 @@ ZSH_CUSTOM=$HOME/.config/oh-my-zsh
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git z asdf vi-mode starship proxy tmux)
+plugins=(git asdf vi-mode starship proxy tmux)
 
 source $ZSH/oh-my-zsh.sh
+
+# 目录跳转 z(zoxide)的初始化与 Tab 补全都在 $ZSH_CUSTOM/zoxide.zsh,
+# oh-my-zsh.sh 会自动 source $ZSH_CUSTOM/*.zsh。原 z 插件已移除。
 
 # User configuration
 
@@ -115,3 +118,5 @@ export PATH="/home/dsun/.local/bin:$PATH"
 
 # WezTerm shell 集成：OSC 7（新面板继承 cwd）+ OSC 133（提示符/命令区跳转）
 [ -f ~/.config/wezterm-shell-integration.sh ] && source ~/.config/wezterm-shell-integration.sh
+
+

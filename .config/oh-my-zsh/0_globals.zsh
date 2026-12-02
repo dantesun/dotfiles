@@ -82,8 +82,8 @@ if is_cygwin; then
 
 fi
 
-if has_cmd exa; then
-  alias ls='exa --icons -F -H --group-directories-first'
+if has_cmd eza; then
+  alias ls='eza --icons -F -H --group-directories-first'
 fi
 
 ### nnn settings
@@ -120,3 +120,5 @@ fi
 export NODE_OPTIONS="--use-openssl-ca"
 # 4. 让Firefox不使用WSL的Wayland
 export MOZ_ENABLE_WAYLAND=0
+# 5. iCode 在 zellij 里启动时把 Tab 名改成它的工作目录（含 tools/icode.zsh 里的 icode() 包装）
+[ -f ~/.config/zellij/tools/icode.zsh ] && source ~/.config/zellij/tools/icode.zsh
