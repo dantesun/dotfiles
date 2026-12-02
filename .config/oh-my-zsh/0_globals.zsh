@@ -95,6 +95,10 @@ export NNN_OPTS="cdEnrx"
 ### user's private bin
 export PATH=$HOME/.local/bin:$PATH
 ### asdf → mise（2026-12-02 迁移，asdf 的 shims 注入已移除）
+# 镜像 clone（~/workspace/dotfiles）是 dotfiles 仓库的完整检出，里面有
+# .config/mise/config.toml 的副本；mise 会把它当项目配置读取，未信任时直接报错退出。
+# 用环境变量预信任：写进配置文件本身会被复制进 clone，反而触发「非全局配置」告警。
+export MISE_TRUSTED_CONFIG_PATHS="$HOME/workspace/dotfiles"
 ### Krew – kubectl plugin manager
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 export PATH="${HOME}/.openclaw/bin:$PATH"
