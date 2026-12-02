@@ -94,8 +94,7 @@ export NNN_OPTS="cdEnrx"
 
 ### user's private bin
 export PATH=$HOME/.local/bin:$PATH
-### asdf
-export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+### asdf → mise（2026-12-02 迁移，asdf 的 shims 注入已移除）
 ### Krew – kubectl plugin manager
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 export PATH="${HOME}/.openclaw/bin:$PATH"

@@ -70,7 +70,7 @@ ZSH_CUSTOM=$HOME/.config/oh-my-zsh
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git asdf vi-mode starship proxy tmux)
+plugins=(git vi-mode starship proxy tmux)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -118,5 +118,9 @@ export PATH="/home/dsun/.local/bin:$PATH"
 
 # WezTerm shell 集成：OSC 7（新面板继承 cwd）+ OSC 133（提示符/命令区跳转）
 [ -f ~/.config/wezterm-shell-integration.sh ] && source ~/.config/wezterm-shell-integration.sh
+
+# mise：工具版本管理（替代 asdf）。必须放在 .zshrc 最末——它要把工具路径排到 PATH 最前，
+# 任何后续的 export PATH=... 都会触发 mise doctor 的优先级告警。
+eval "$(mise activate zsh)"
 
 
