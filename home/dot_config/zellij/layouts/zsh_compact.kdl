@@ -1,0 +1,18 @@
+// 场景三（单行原生 bar 版）：纯 zsh，Tab 无上限，只占 1 行。
+//
+// 用 zellij 自带的 compact-bar（原生插件，不占 wasm 线程）：
+// 一行里同时给出 Tab 列表 + 当前模式 + 常用键位提示，Tab 溢出自动折叠成 "← +N"。
+// 实测 61 个 Tab 正常。代价：没有自定义模式 pill、时钟、git 分支。
+
+layout {
+    default_tab_template {
+        children
+        pane size=1 borderless=true {
+            plugin location="zellij:compact-bar"
+        }
+    }
+
+    tab name="Shell" focus=true {
+        pane name="Shell"
+    }
+}

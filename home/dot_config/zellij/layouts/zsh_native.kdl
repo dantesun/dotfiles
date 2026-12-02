@@ -1,0 +1,29 @@
+// 场景三（原生 bar 版）：纯 zsh，Tab 数量无上限。
+//
+// 为什么需要这一版：zjstatus 是 wasm 插件，而 zellij 为「每个 Tab 的 bar」
+// 各起一个实例，实例上限 = 可用线程数（本机 22）。第 22 个 Tab 起就得排不到线程，
+// 状态栏停在 "Loading file:...zjstatus.wasm"，看起来就是「所有 Tab 都消失」。
+// 内置 tab-bar / status-bar 是 zellij 自带的原生插件（不占 wasm 线程），
+// 实测 61 个 Tab 仍然正常，并自动折叠成 "← +58 Tab #59 #60 #61"。
+//
+// 打开方式：
+//   · 把 config.kdl 的 default_layout 改成 "zsh_native"
+//   · 或命令：zellij action new-tab -n Shell -l zsh_native
+//
+// 找 Tab：装了 room.wasm，用 ,k 之类键位（见 config.kdl）模糊搜索任意 Tab。
+
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+        children
+        pane size=1 borderless=true {
+            plugin location="zellij:status-bar"
+        }
+    }
+
+    tab name="Shell" focus=true {
+        pane name="Shell"
+    }
+}

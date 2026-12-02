@@ -1,0 +1,141 @@
+// 场景二：本地开 iCode（AI 编码）
+// 单 pane：一个 Tab = 一个 icode 实例，锚定一个项目目录。
+// 自 2026-11 起布局自己启动 icode（不再由 aw 注入命令）；aw 仍可用
+// `new-tab ... -- <其它 agent>` 覆盖成别的命令。
+//
+// 打开方式（推荐走 aw，它会问你选哪个项目）：
+//   · 键位：Alt+i → 本布局的新 Tab
+//   · 键位：Alt+a → 浮动菜单里选项目 → 本布局的新 Tab（cwd = 项目目录）
+//   · 命令：zellij action new-tab -n <项目> -l icode -c ~/workspace/<项目>
+
+layout {
+    default_tab_template {
+        pane size=2 borderless=true {
+            plugin location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+                // ── 配色：Catppuccin Mocha，与 config.kdl 的 theme "zjstatus-look" 保持一致 ──
+                // 下面的形状代码只引用 $别名，改色只改这一段。
+                color_bg      "#1e1e2e"   // base     —— Tab 胶囊的孔、彩底上的字
+                color_bar     "#313244"   // surface0 —— bar 底色（整条 Tab 行是一条色带）
+                color_surface "#313244"   // surface0 —— 备用，当前未引用
+                color_fg      "#cdd6f4"   // text     —— 主文字
+                color_subtext "#a6adc8"   // subtext0 —— 非活动 Tab 的编号
+                color_dim     "#6c7086"   // overlay0 —— 溢出截断标记
+                color_black   "#45475a"   // surface1 —— 备用，当前未引用
+                color_red     "#f38ba8"
+                color_green   "#a6e3a1"
+                color_yellow  "#f9e2af"
+                color_blue    "#89b4fa"
+                color_magenta "#cba6f7"
+                color_cyan    "#94e2d5"
+                color_orange  "#fab387"
+
+                // ── 形状语法 ───────────────────────────────────────────────────
+                // 单行 bar 上做不出真正的圆角矩形，用 Powerline 的两个半圆形字形拼。
+                // 朝向已用字体字形包围盒核实过，别对调：
+                //   U+E0B4  左边缘平直、向右鼓出 —— 右圆角收口（mode 右端、tab 胶囊右端）
+                //   U+E0B6  右边缘平直、向左鼓出 —— 左圆角起手（tab 胶囊左端）
+                //
+                //   mode  左方右圆   | NORMAL  >          从左边屏幕沿长出来的标签
+                //   tab   胶囊       <  4 icode  >        两端都收圆的签
+                //
+                // 每个元素都以一格非文字格开头（mode = 空格，tab = 圆弧），左边距自然对齐；
+                // 元素之间留一格 bar 底色，所以 tab 不靠 tab_separator 分隔。
+                // 只有活动 Tab 上重彩（黄底深字），其余压到 base（比 bar 底色更暗），一眼只有一个亮块。
+
+                // 左 = 模式 + Tab；中 = 空；右 = 状态灯合计 + 时钟
+                format_left   "{mode}{tabs}"
+                format_center ""
+                format_right  "{attention}{datetime}"
+                format_space  "#[bg=$bar]"
+                format_hide_on_overlength "true"
+                format_precedence         "lcr"
+
+                border_enabled "false"
+                // 边框恒开由 config.kdl 的 pane_frames true 决定；设 true 会反过来让 zjstatus toggle 边框
+                hide_frame_for_single_pane "false"
+
+                // ── mode：左方右圆，每种模式一个色 ──
+                // 语义：green=可操作 / red=被锁 / yellow=改结构(尺寸、重命名)
+                //       blue=容器(pane、session) / magenta=导航(tab、move、tmux)
+                //       orange=看历史(scroll) / cyan=找东西(search)
+                mode_normal          "#[bg=$green,fg=$bg,bold] NORMAL #[bg=$bar,fg=$green] "
+                mode_locked          "#[bg=$red,fg=$bg,bold] LOCKED #[bg=$bar,fg=$red] "
+                mode_resize          "#[bg=$yellow,fg=$bg,bold] RESIZE #[bg=$bar,fg=$yellow] "
+                mode_pane            "#[bg=$blue,fg=$bg,bold] PANE #[bg=$bar,fg=$blue] "
+                mode_tab             "#[bg=$magenta,fg=$bg,bold] TAB #[bg=$bar,fg=$magenta] "
+                mode_scroll          "#[bg=$orange,fg=$bg,bold] SCROLL #[bg=$bar,fg=$orange] "
+                mode_enter_search    "#[bg=$cyan,fg=$bg,bold] SEARCH #[bg=$bar,fg=$cyan] "
+                mode_search          "#[bg=$cyan,fg=$bg,bold] SEARCH #[bg=$bar,fg=$cyan] "
+                mode_move            "#[bg=$magenta,fg=$bg,bold] MOVE #[bg=$bar,fg=$magenta] "
+                mode_rename_pane     "#[bg=$cyan,fg=$bg,bold] RENAME-PANE #[bg=$bar,fg=$cyan] "
+                mode_rename_tab      "#[bg=$yellow,fg=$bg,bold] RENAME-TAB #[bg=$bar,fg=$yellow] "
+                mode_session         "#[bg=$blue,fg=$bg,bold] SESSION #[bg=$bar,fg=$blue] "
+                mode_prompt          "#[bg=$blue,fg=$bg,bold] PROMPT #[bg=$bar,fg=$blue] "
+                mode_tmux            "#[bg=$magenta,fg=$bg,bold] TMUX #[bg=$bar,fg=$magenta] "
+                mode_default_to_mode "normal"
+
+                // ── tab：胶囊（两端圆角，右端是 U+E0B4 收口）──
+                // 活动 Tab 是唯一的重彩块：黄底深字 + 名字；状态灯画在胶囊内、贴着右端圆弧，
+                // 字色跟着胶囊走（黄底上就是深色），四种状态靠字形区分，不再靠颜色。
+                tab_active               "#[bg=$bar,fg=$yellow]#[bg=$yellow,fg=$bg,bold] {index} {name} {attention}#[bg=$bar,fg=$yellow]{floating_indicator} "
+                tab_active_fullscreen    "#[bg=$bar,fg=$yellow]#[bg=$yellow,fg=$bg,bold] {index} {name} {attention}#[bg=$bar,fg=$yellow]{fullscreen_indicator} "
+                tab_active_sync          "#[bg=$bar,fg=$yellow]#[bg=$yellow,fg=$bg,bold] {index} {name} {attention}#[bg=$bar,fg=$yellow]{sync_indicator} "
+                tab_normal               "#[bg=$bar,fg=$bg]#[bg=$bg,fg=$subtext] {index}#[fg=$fg]{attention}#[fg=$subtext]{floating_indicator} #[bg=$bar,fg=$bg] "
+                tab_normal_fullscreen    "#[bg=$bar,fg=$bg]#[bg=$bg,fg=$subtext] {index}#[fg=$fg]{attention}#[fg=$subtext]{fullscreen_indicator} #[bg=$bar,fg=$bg] "
+                tab_normal_sync          "#[bg=$bar,fg=$bg]#[bg=$bg,fg=$subtext] {index}#[fg=$fg]{attention}#[fg=$subtext]{sync_indicator} #[bg=$bar,fg=$bg] "
+                tab_separator           ""
+
+                tab_sync_indicator        " "
+                tab_fullscreen_indicator  " "
+                tab_floating_indicator    " "
+                tab_zero_based_index      "false"
+
+                // Tab 过多时只显示活动 Tab 附近的一段（滑动窗口），其余折成 <+N / +N> 签
+                tab_display_count         "9"
+                tab_truncate_start_format "#[bg=$bar,fg=$bg]#[bg=$surface,fg=$dim] <+{count} #[bg=$bar,fg=$bg] "
+                tab_truncate_end_format   "#[bg=$bar,fg=$bg]#[bg=$surface,fg=$dim] +{count}> #[bg=$bar,fg=$bg] "
+
+                // 智能体/程序状态（zellij 0.46 的 OSC 7501）
+                // 图标不写颜色：继承所在位置的样式 —— 活动 Tab 上是胶囊的深色字，
+                // 非活动 Tab 与右侧合计是 $fg。状态靠字形（铃 / 转圈 / 勾 / 叉）区分。
+                attention_needs_you ""
+                attention_working   ""
+                attention_done      ""
+                attention_failed    ""
+                attention_format        "#[bg=$bar,fg=$fg] {counts} "
+                attention_count_format  "{icon} {count}"
+
+                // 当前目录的 git 分支（非 git 仓库时静默为空）
+                // 注意：此项已配置但 format_* 里没有 {command_git_branch}，所以不显示。
+                // 想让它出现在右上角，把 format_right 改成 "{command_git_branch}{attention}{datetime}"。
+                command_git_branch_command    "git branch --show-current 2>/dev/null"
+                command_git_branch_format     "#[fg=$blue] {stdout}"
+                command_git_branch_interval   "10"
+                command_git_branch_rendermode "static"
+
+                datetime          "#[bg=$bar,fg=$subtext] {format} "
+                datetime_format   "%m-%d %H:%M"
+                datetime_timezone "Asia/Shanghai"
+            }
+        }
+        children
+    }
+
+    tab name="icode" focus=true {
+        // 单 pane，直接启动 icode；退出 icode 后落回一个交互式 shell（pane 不关闭）。
+        // 用 `zsh -ic` 而不是直接 `command "icode"`：zellij 是 exec 这个命令的，
+        // 走的是 server 的 PATH（通常不含 ~/.local/bin），经交互式 zsh 才能稳定找到 icode。
+        //
+        // close_on_exit=true 必须写：动态创建的 Tab（Alt+i 的 NewTab + layout）里，command pane
+        // 的进程结束后 zellij 会把 pane 保留成 exited 状态（"hold"），tab 不关闭。当它是最后一个
+        // Tab 时 session 就结束不了，客户端停在一个没有输入的屏幕上，只能 Ctrl+C 退出（实测）。
+        // 加了之后，退出内层 shell 就会正常关 pane / 关 tab / 最后关 session。
+        pane name="icode" close_on_exit=true {
+            command "zsh"
+            // 先用 tools/icode-tab.sh 把 Tab 名改成工作目录的末级名（超长截断），再起 icode。
+            // 不用 zjstatus 的 {focused_pane_title}：iCode 写进终端标题的是整条绝对路径，
+            // 原样显示在窄终端里会把 mode 和 Tab 一起挤出状态栏（实测 80 列时如此）。
+            args "-ic" "~/.config/zellij/tools/icode-tab.sh; exec zsh -i"
+        }
+    }
+}

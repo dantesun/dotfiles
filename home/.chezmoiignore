@@ -6,7 +6,11 @@
 # 待后续 ticket 处理
 .tmux
 .tmux.conf
-.config/zellij
+# zellij：只接管配置、布局、工具和说明；备份、插件、缓存不接管
+.config/zellij/backups
+.config/zellij/plugins
+.config/zellij/tools/__pycache__
+.config/zellij/*.bak
 # 独立仓库、Windows/WSL 侧、yadm 脚本
 .config/nvim
 powershell-profile

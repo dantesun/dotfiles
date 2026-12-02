@@ -1,0 +1,281 @@
+// Zellij 0.46 主配置
+// 只写偏离默认值的选项；键位交给 default 预设，不逐条重写键位表。
+//
+// 阶段 A:zellij-autolock —— 焦点在 nvim/fzf 等时自动 Locked(键进程序),
+// shell 提示符时自动 Normal。手调仍用 Alt+g;Alt+Shift+g 开关 autolock 本身。
+
+plugins {
+    autolock location="file:~/.config/zellij/plugins/zellij-autolock.wasm" {
+        is_enabled true
+        // 默认:除 shell/提示工具外一律锁。插件 UI 另加 zellij:.* 保持可操作。
+        lock_regex ".*"
+        ignore_regex "^(zellij|zellij:.*|sh|ash|dash|bash|zsh|fish|ksh|mksh|csh|tcsh|nu|xonsh|elvish|pwsh|powershell|cmd|ls|lsd|eza|starship|direnv|\\(atuin\\)|atuin history start.*)(\\.exe)?$"
+        log_level "info"
+    }
+    // zjstatus 实际在 layouts/*/default_tab_template 里按 file: 加载(取代 tab-bar+status-bar)。
+    zjstatus location="file:~/.config/zellij/plugins/zjstatus.wasm"
+
+    // room：Tab 多了以后模糊搜索切 Tab（补 Alt+数字只到 9 的缺口）。
+    room location="file:~/.config/zellij/plugins/room.wasm"
+    // zellij-forgot：键位速查浮层，默认直接读当前生效的键位表。
+    zellij_forgot location="file:~/.config/zellij/plugins/zellij_forgot.wasm"
+}
+
+load_plugins {
+    autolock
+}
+
+// Ctrl+g 必须透传给 iCode（侧边栏开关）。0.46 的 default 预设里 Ctrl+g 被绑成
+// 「切到 Locked 模式」（shared_except "locked"），所以无论用哪个预设，zellij 都会
+// 先吃掉它——只能显式 unbind。锁定/解锁因此改绑 Alt+g。
+//
+// Alt+i：预设里是 MoveTab "Left"。实测 unbind 之后再 bind 会被丢掉（键位没了），
+// 所以改成「不 unbind，直接在同模式覆盖」——用户 bind 会顶掉预设的同键绑定。
+keybinds preset="default" {
+    unbind "Ctrl g"
+    locked {
+        bind "Alt g" { SwitchToMode "Normal"; }
+        bind "Alt i" {
+            NewTab {
+                name "icode"
+                layout "/home/dsun/.config/zellij/layouts/icode.kdl"
+            }
+        }
+        // 关掉 autolock 并解锁(临时对付未列入的程序)
+        bind "Alt Shift g" {
+            MessagePlugin "autolock" { payload "toggle"; }
+            SwitchToMode "Normal"
+        }
+    }
+    shared_except "locked" {
+        // Alt+o 是预设的「Tab 右移」。它没有配对的左移（原来的 Alt+i 已被 iCode 占用），
+        // 只留一个右移容易让人以为左移键坏了，所以整对改绑到下面的 Alt+Shift+h / Alt+Shift+l。
+        unbind "Alt o"
+
+        // Alt+i：开 iCode 工作区 Tab。放在 shared_except 而不是 shared_among("normal","locked")，
+        // 是为了在 Tab/Pane/Resize/Scroll 等模式下也覆盖预设的 Alt+i = MoveTab "Left"，
+        // 否则同名键在不同模式行为不一致（实测 Tab 模式下会变成挪动 Tab）。
+        bind "Alt i" {
+            NewTab {
+                name "icode"
+                layout "/home/dsun/.config/zellij/layouts/icode.kdl"
+            }
+        }
+        bind "Alt g" { SwitchToMode "Locked"; }
+        bind "Alt Shift g" {
+            MessagePlugin "autolock" { payload "toggle"; }
+            SwitchToMode "Locked"
+        }
+    }
+
+    // Alt+数字直连切 Tab：shared_among 让它在 normal 与 locked 两种状态下都生效，
+    // 所以锁屏（Locked）时也能直接按，不必先解锁。
+    shared_among "normal" "locked" {
+        bind "Alt 1" { GoToTab 1; }
+        bind "Alt 2" { GoToTab 2; }
+        bind "Alt 3" { GoToTab 3; }
+        bind "Alt 4" { GoToTab 4; }
+        bind "Alt 5" { GoToTab 5; }
+        bind "Alt 6" { GoToTab 6; }
+        bind "Alt 7" { GoToTab 7; }
+        bind "Alt 8" { GoToTab 8; }
+        bind "Alt 9" { GoToTab 9; }
+
+        // Alt+z：开一个纯 shell Tab（layout = zsh.kdl，一个 pane，不附带别的）
+        bind "Alt z" {
+            NewTab {
+                name "Shell"
+                layout "/home/dsun/.config/zellij/layouts/zsh.kdl"
+            }
+        }
+
+        // Alt+a：浮动 pane 里选项目，选完新开一个 agent 工作区 Tab（-c 让浮动 pane 自动关掉）。
+        // 走 zellij 自己的 Run 动作，不经过 WezTerm/wsl.exe，也不需要探测会话名。
+        // 末尾的 close-pane 必不可少：Run 会为命令留一个 pane，不主动关就会在 Tab 里越积越多。
+        bind "Alt a" {
+            Run "bash" "-lc" "zellij action new-pane --floating --width 70% --height 50% -c -n aw -- bash -lc aw; zellij action close-pane --pane-id $ZELLIJ_PANE_ID"
+        }
+        // 一键直达固定项目：取消注释并改成你的项目名。
+        // bind "Alt q" {
+        //     Run "bash" "-lc" "zellij action new-pane --floating --width 70% --height 50% -c -n aw -- bash -lc 'aw bank-core-demo'; zellij action close-pane --pane-id $ZELLIJ_PANE_ID"
+        // }
+
+        // Alt+r：一台远程主机一个 Tab（zr）。选主机 → 新 Tab 跑 ssh，远端 zellij 管它自己的 Tab/Pane。
+        bind "Alt r" {
+            Run "bash" "-lc" "zellij action new-pane --floating --width 70% --height 50% -c -n zr -- bash -lc zr; zellij action close-pane --pane-id $ZELLIJ_PANE_ID"
+        }
+
+        // Alt+s：room —— 模糊搜索并切换 Tab（Tab 超过 9 个、Alt+数字够不着时用）。
+        // quick_jump 让搜出来的条目也能直接按数字跳。
+        // 放在 shared_among 里，和 Alt+数字一样在 Locked 下也能按（autolock 经常是锁着的）。
+        bind "Alt s" {
+            LaunchOrFocusPlugin "room" {
+                floating true
+                ignore_case true
+                quick_jump true
+            }
+        }
+
+        // Alt+/：zellij-forgot —— 浮层显示当前生效的键位（含这里自定义的 Alt 键），
+        // 忘了 Alt+s / Alt+a 之类的组合时随手查。
+        bind "Alt /" {
+            LaunchOrFocusPlugin "zellij_forgot" {
+                floating true
+            }
+        }
+
+        // Alt+~：改名当前 Tab。0.46 的默认预设**没有**直接热键，只能 Alt+t 进 Tab 模式再按 r，
+        // 而且 Tab 模式在 Locked 下进不去（autolock 经常是锁着的）。这里照默认的改名路径
+        // （SwitchToMode "RenameTab" + TabNameInput）直接绑出来，normal 与 locked 都能按。
+        bind "Alt ~" {
+            SwitchToMode "RenameTab"
+            TabNameInput 0
+        }
+
+        // Alt+b：回到上一个活动 Tab（等价 tmux 的 prefix + l / last-window）。
+        // ToggleTab 就是 zellij 内置的「在当前 Tab 与上一个活动 Tab 之间来回切」，
+        // 预设只把它绑在 Tab 模式里（Alt+t 后按 Tab），Locked 下用不了，这里直接搬到 Alt+b。
+        bind "Alt b" { ToggleTab; }
+
+        // Alt+Shift+h / Alt+Shift+l：把当前 Tab 往左 / 往右挪一格。
+        // 选 h/l 是因为本配置里 Alt+h/l 已经是「焦点往左/右走」（预设的 MoveFocusOrTab），
+        // 加 Shift 正好是「把这个 Tab 本身往左/右挪」，一组手势两个层级，不用另记一套字母。
+        // 避开 Alt+i/o：Alt+i 被 iCode 占用，Alt+o 已 unbind（见上）。放在 shared_among 里，
+        // Locked 状态下也能排序。
+        bind "Alt Shift h" { MoveTab "Left"; }
+        bind "Alt Shift l" { MoveTab "Right"; }
+    }
+}
+
+// theme "zjstatus-look"
+theme "zjstatus-look"
+
+// 新会话（含 zellij attach -c <项目>）默认只开一个纯 shell Tab（zsh.kdl）。
+// 需要别的形态：Alt+z 加 shell Tab、Alt+i 加 iCode 工作区、Alt+r 加远程主机 Tab。
+default_layout "zsh"
+// default_layout "zsh_compact"      // 或 "zsh_native"
+
+// 新 pane / 新 Tab 的起始目录。不写会跟随 zellij server 的 cwd，
+// 从 WezTerm 的 wsl.exe 启动时常常是 /，于是每个 Tab 都落在根目录。
+default_cwd "/home/dsun"
+
+pane_frames false
+pane_frame_style "full"
+mouse_mode true
+
+// zellij 0.45+ 把「zellij 里再开 zellij」（ssh 到远端再 attach 就是这种）当嵌套会话处理，
+// 默认 ask：聚焦那个 pane 时弹「Zoom in and control / Control this session on focus」，
+// 选放大就会让远端会话铺满当前 Tab，看起来像原 Tab 被覆盖。
+// 设 never：不弹窗、不自动接管，远端会话老实待在它自己的 Tab 里。
+// 要操作远端会话时手动进/出：Ctrl+o 然后 [ 接管，Ctrl+o 然后 ] 回到本地（或点变暗的状态栏）。
+nested_session_handling "never"
+
+// 复制进 Windows 剪贴板：zellij 不会把 pane 里的 OSC52 透传给外层终端
+// （实测：在 pane 里发 OSC52，客户端输出流里收不到；不配 copy_command 时 zellij 自己也不发），
+// 所以必须给 copy_command。xclip 走 WSLg 的 X11 桥，UTF-8 中文正常。
+copy_on_select true
+copy_command "xclip -selection clipboard"
+
+// 会话恢复。默认只序列化布局与命令；下面两行让视口和最近 1000 行也一起持久化。
+// 注意：scrollback_lines_to_serialize 只有 serialize_pane_viewport 为 true 时才生效。
+session_serialization false
+serialize_pane_viewport true
+scrollback_lines_to_serialize 1000
+
+// 每个 pane 的内存回滚行数（与上面的序列化行数是两个概念）。
+scroll_buffer_size 10000
+web_server false
+attention {
+    track_commands true
+    // 状态只由 zjstatus 显示；关掉 zellij 自己在 pane 标题上画的标记
+    frame_markers false
+}
+show_startup_tips false
+on_quit "detach"
+
+// =====================================================================
+// 主题：zjstatus-look —— 把「原生 bar」调成 zjstatus 的配色
+//
+// 为什么需要它：zjstatus 是 wasm 插件，zellij 给每个 Tab 各起一个实例，
+// 实例上限 = 可用线程数（本机 22，实测第 22 个 Tab 起状态栏停在 "Loading ..."）。
+// 原生 compact-bar / tab-bar 不占这个池子，Tab 数量无上限（实测 61 个正常）。
+// 下面的主题让原生 bar 用回 zjstatus 的那套配色（原生 bar 画不出圆角，
+// 只能对齐颜色与明暗层次，形状以 zjstatus 为准）：
+//   活动 Tab   = 黄底深字 pill（#f9e2af / #1e1e2e）   = zjstatus 的 tab_active
+//   非活动 Tab = surface0 底 + subtext0 字（#313244 / #a6adc8）
+//                = zjstatus 的 tab_normal（暗签，让位给活动 Tab）
+// 启用方式（两处一起改，否则配色和 bar 不配套）：
+//   theme "zjstatus-look"
+//   default_layout "zsh_compact"      // 或 "zsh_native"
+// 回退：theme "zjstatus-look" + default_layout "zsh"
+// =====================================================================
+
+themes {
+    zjstatus-look {
+        text_unselected {
+            base "#cdd6f4"
+            background "#1e1e2e"
+            emphasis_0 "#f9e2af"
+            emphasis_1 "#94e2d5"
+            emphasis_2 "#cba6f7"
+            emphasis_3 "#fab387"
+        }
+        text_selected {
+            base "#1e1e2e"
+            background "#f9e2af"
+            emphasis_0 "#1e1e2e"
+            emphasis_1 "#1e1e2e"
+            emphasis_2 "#1e1e2e"
+            emphasis_3 "#1e1e2e"
+        }
+        ribbon_unselected {
+            // 对齐 zjstatus 的非活动 Tab：surface0 底 + subtext0 字（暗签，不抢活动 Tab）
+            base "#a6adc8"
+            background "#313244"
+            emphasis_0 "#f9e2af"
+            emphasis_1 "#94e2d5"
+            emphasis_2 "#cba6f7"
+            emphasis_3 "#fab387"
+        }
+        ribbon_selected {
+            base "#1e1e2e"
+            background "#f9e2af"
+            emphasis_0 "#1e1e2e"
+            emphasis_1 "#1e1e2e"
+            emphasis_2 "#1e1e2e"
+            emphasis_3 "#1e1e2e"
+        }
+        frame_selected {
+            base "#89b4fa"
+            background "#1e1e2e"
+            emphasis_0 "#89b4fa"
+            emphasis_1 "#1e1e2e"
+            emphasis_2 "#1e1e2e"
+            emphasis_3 "#1e1e2e"
+        }
+        frame_unselected {
+            base "#45475a"
+            background "#1e1e2e"
+            emphasis_0 "#45475a"
+            emphasis_1 "#1e1e2e"
+            emphasis_2 "#1e1e2e"
+            emphasis_3 "#1e1e2e"
+        }
+        exit_code_success {
+            base "#a6e3a1"
+            background "#1e1e2e"
+            emphasis_0 "#a6e3a1"
+            emphasis_1 "#a6e3a1"
+            emphasis_2 "#a6e3a1"
+            emphasis_3 "#a6e3a1"
+        }
+        exit_code_error {
+            base "#f38ba8"
+            background "#1e1e2e"
+            emphasis_0 "#f38ba8"
+            emphasis_1 "#f38ba8"
+            emphasis_2 "#f38ba8"
+            emphasis_3 "#f38ba8"
+        }
+    }
+}
