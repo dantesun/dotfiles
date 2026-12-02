@@ -1,0 +1,10 @@
+**/.claude/settings.local.json
+.config/zsh/secrets.zsh
+
+# 仓库的工作副本位于 $HOME 内，禁止被 yadm 当成 dotfile 吸走
+workspace/dotfiles/
+.local/share/chezmoi/
+.local/share/yadm/
+
+# chezmoi 源状态里的 secrets 不入库
+home/.config/zsh/secrets.zsh
